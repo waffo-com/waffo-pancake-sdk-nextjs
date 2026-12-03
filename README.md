@@ -393,7 +393,7 @@ Returns `200` on success, `401` on invalid signature, `500` if a handler throws.
 
 ### Checkout Session Events
 
-Sessions on the one-page checkout also report how the session itself ended. Each session sends at most one of these, and `event.eventId` is the checkout session ID (`cs_…`) that create-session returned:
+Sessions on the one-page checkout also report how the session itself ended. Each session produces at most one of these events, and `event.eventId` is the checkout session ID (`cs_…`) that create-session returned:
 
 | Handler               | Event                | Fires when                                                                                                                    |
 | --------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -402,13 +402,19 @@ Sessions on the one-page checkout also report how the session itself ended. Each
 
 `event.data` is `WebhookCheckoutSessionData` from `@waffo/pancake-ts` 0.29.0 (also re-exported here): `sessionId`, `status` (`"completed"` / `"expired"`) and `orderId`. A session the buyer moved back to the legacy checkout sends neither event, and legacy checkout sessions never send them.
 
+The same event can be delivered more than once: a delivery is retried when your endpoint times out or answers with a non-2xx status — including a handler that throws, which makes this route return `500` — and it can be resent manually. `event.eventId` stays the same on every redelivery, so use it as the idempotency key and skip events you have already handled:
+
 ```ts
 export const POST = Webhook({
   onCheckoutCompleted: async (event) => {
+    if (await isProcessed(event.eventId)) return; // redelivery of an event already handled
     await markSessionCompleted(event.data.sessionId, event.data.orderId);
+    await markProcessed(event.eventId);
   },
   onCheckoutExpired: async (event) => {
+    if (await isProcessed(event.eventId)) return;
     await releaseHeldSeat(event.data.sessionId);
+    await markProcessed(event.eventId);
   },
 });
 ```

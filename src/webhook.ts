@@ -44,9 +44,12 @@ export interface WebhookConfig {
   /**
    * Checkout session completed: the one-time order was paid, or the subscription was activated.
    *
-   * Sent only for sessions on the one-page checkout, once per session; `event.eventId` is the
-   * checkout session ID (`cs_…`) that create-session returned. Fires in addition to
-   * `onOrderCompleted` / `onSubscriptionActivated`, not instead of them. A session the buyer
+   * Sent only for sessions on the one-page checkout, at most one checkout event per session;
+   * `event.eventId` is the checkout session ID (`cs_…`) that create-session returned. The same
+   * event can be delivered more than once (retried on a timeout or a non-2xx response, such as a
+   * handler that throws, or resent manually) — `event.eventId` stays the same on every
+   * redelivery, so deduplicate on it. Fires in addition to `onOrderCompleted` /
+   * `onSubscriptionActivated`, not instead of them. A session the buyer
    * moved back to the legacy checkout sends neither checkout event. `event.data` is
    * {@link WebhookCheckoutSessionData} (`sessionId`, `status`, `orderId`).
    */
@@ -54,8 +57,11 @@ export interface WebhookConfig {
   /**
    * Checkout session expired without completing.
    *
-   * Sent only for sessions on the one-page checkout, once per session; `event.eventId` is the
-   * checkout session ID (`cs_…`). `event.data` is {@link WebhookCheckoutSessionData}; the
+   * Sent only for sessions on the one-page checkout, at most one checkout event per session;
+   * `event.eventId` is the checkout session ID (`cs_…`). The same event can be delivered more
+   * than once (retried on a timeout or a non-2xx response, or resent manually) — deduplicate on
+   * `event.eventId`, which stays the same on every redelivery. `event.data` is
+   * {@link WebhookCheckoutSessionData}; the
    * session may never have had an order, in which case `event.data.orderId` is `null`.
    */
   onCheckoutExpired?: EventHandler<WebhookCheckoutSessionData>;

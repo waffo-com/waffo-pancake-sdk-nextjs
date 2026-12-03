@@ -8,7 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ### Added
 
-- **`onCheckoutCompleted`** (`checkout.completed`) and **`onCheckoutExpired`** (`checkout.expired`) — how a one-page checkout session ended: completed (the one-time order was paid or the subscription was activated, alongside `onOrderCompleted` / `onSubscriptionActivated`) or expired without completing. `event.eventId` is the checkout session ID (`cs_…`). Sessions moved back to the legacy checkout, and legacy checkout sessions, send neither event. Both handlers receive `WebhookEvent<WebhookCheckoutSessionData>` (`sessionId`, `status`, `orderId` — `null` when the session expired before an order was created).
+- **`onCheckoutCompleted`** (`checkout.completed`) and **`onCheckoutExpired`** (`checkout.expired`) — how a one-page checkout session ended: completed (the one-time order was paid or the subscription was activated, alongside `onOrderCompleted` / `onSubscriptionActivated`) or expired without completing. `event.eventId` is the checkout session ID (`cs_…`). Sessions moved back to the legacy checkout, and legacy checkout sessions, send neither event. Both handlers receive `WebhookEvent<WebhookCheckoutSessionData>` (`sessionId`, `status`, `orderId` — `null` when the session expired before an order was created). A session produces at most one checkout event, but the same event can be delivered more than once (retried on a timeout or a non-2xx response, or resent manually); `event.eventId` stays the same on every redelivery — deduplicate on it.
 - **`WebhookCheckoutSessionData`** re-exported from `@waffo/pancake-ts`.
 
 ### Changed
