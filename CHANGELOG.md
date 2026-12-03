@@ -8,7 +8,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ### Added
 
-- **`onCheckoutCompleted`** (`checkout.completed`) and **`onCheckoutExpired`** (`checkout.expired`) — how a one-page checkout session ended: completed (the one-time order was paid or the subscription was activated, alongside `onOrderCompleted` / `onSubscriptionActivated`) or expired without completing. `event.eventId` is the checkout session ID (`cs_…`). Sessions moved back to the legacy checkout, and legacy checkout sessions, send neither event.
+- **`onCheckoutCompleted`** (`checkout.completed`) and **`onCheckoutExpired`** (`checkout.expired`) — how a one-page checkout session ended: completed (the one-time order was paid or the subscription was activated, alongside `onOrderCompleted` / `onSubscriptionActivated`) or expired without completing. `event.eventId` is the checkout session ID (`cs_…`). Sessions moved back to the legacy checkout, and legacy checkout sessions, send neither event. Both handlers receive `WebhookEvent<WebhookCheckoutSessionData>` (`sessionId`, `status`, `orderId` — `null` when the session expired before an order was created).
+- **`WebhookCheckoutSessionData`** re-exported from `@waffo/pancake-ts`.
+
+### Changed
+
+- **Depends on `@waffo/pancake-ts` `^0.29.0`** (was `^0.27.0`) — the version that adds `WebhookCheckoutSessionData`.
 
 ## [0.10.0] - 2026-10-27
 

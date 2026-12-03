@@ -400,15 +400,15 @@ Sessions on the one-page checkout also report how the session itself ended. Each
 | `onCheckoutCompleted` | `checkout.completed` | The one-time order was paid or the subscription was activated — in addition to `onOrderCompleted` / `onSubscriptionActivated` |
 | `onCheckoutExpired`   | `checkout.expired`   | The session expired without completing; it may never have had an order (`event.data.orderId` is `null`)                       |
 
-A session the buyer moved back to the legacy checkout sends neither event, and legacy checkout sessions never send them.
+`event.data` is `WebhookCheckoutSessionData` from `@waffo/pancake-ts` 0.29.0 (also re-exported here): `sessionId`, `status` (`"completed"` / `"expired"`) and `orderId`. A session the buyer moved back to the legacy checkout sends neither event, and legacy checkout sessions never send them.
 
 ```ts
 export const POST = Webhook({
   onCheckoutCompleted: async (event) => {
-    await markSessionCompleted(event.eventId, event.data.orderId);
+    await markSessionCompleted(event.data.sessionId, event.data.orderId);
   },
   onCheckoutExpired: async (event) => {
-    await releaseHeldSeat(event.eventId);
+    await releaseHeldSeat(event.data.sessionId);
   },
 });
 ```

@@ -1,6 +1,6 @@
 import { verifyWebhook } from "@waffo/pancake-ts";
 
-import type { VerifyWebhookOptions, WebhookEvent, WebhookEventData } from "@waffo/pancake-ts";
+import type { VerifyWebhookOptions, WebhookCheckoutSessionData, WebhookEvent, WebhookEventData } from "@waffo/pancake-ts";
 
 /** Handler function for a specific webhook event */
 type EventHandler<T = WebhookEventData> = (event: WebhookEvent<T>) => void | Promise<void>;
@@ -47,17 +47,18 @@ export interface WebhookConfig {
    * Sent only for sessions on the one-page checkout, once per session; `event.eventId` is the
    * checkout session ID (`cs_…`) that create-session returned. Fires in addition to
    * `onOrderCompleted` / `onSubscriptionActivated`, not instead of them. A session the buyer
-   * moved back to the legacy checkout sends neither checkout event.
+   * moved back to the legacy checkout sends neither checkout event. `event.data` is
+   * {@link WebhookCheckoutSessionData} (`sessionId`, `status`, `orderId`).
    */
-  onCheckoutCompleted?: EventHandler;
+  onCheckoutCompleted?: EventHandler<WebhookCheckoutSessionData>;
   /**
    * Checkout session expired without completing.
    *
    * Sent only for sessions on the one-page checkout, once per session; `event.eventId` is the
-   * checkout session ID (`cs_…`). The session may never have had an order, in which case
-   * `event.data.orderId` is `null`.
+   * checkout session ID (`cs_…`). `event.data` is {@link WebhookCheckoutSessionData}; the
+   * session may never have had an order, in which case `event.data.orderId` is `null`.
    */
-  onCheckoutExpired?: EventHandler;
+  onCheckoutExpired?: EventHandler<WebhookCheckoutSessionData>;
 }
 
 /* eslint-disable @typescript-eslint/naming-convention -- event type keys use dot notation */

@@ -164,6 +164,27 @@ describe("Webhook", () => {
     expect(onCheckoutCompleted).not.toHaveBeenCalled();
   });
 
+  it("should hand checkout handlers the session-shaped data", async () => {
+    const event = {
+      eventType: "checkout.expired",
+      eventId: "cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d",
+      data: { sessionId: "cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d", status: "expired", orderId: null },
+    };
+    mockVerify.mockReturnValue(event as never);
+
+    const seen: Array<{ sessionId: string; orderId: string | null }> = [];
+    // Typed as WebhookEvent<WebhookCheckoutSessionData>: reading sessionId and a nullable orderId must compile
+    const handler = Webhook({
+      onCheckoutExpired: (e) => {
+        seen.push({ sessionId: e.data.sessionId, orderId: e.data.orderId });
+      },
+    });
+    const response = await handler(createRequest("{}") as never);
+
+    expect(response.status).toBe(200);
+    expect(seen).toEqual([{ sessionId: "cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d", orderId: null }]);
+  });
+
   it("should not call handler for unregistered event type", async () => {
     const event = { eventType: "subscription.canceled", data: {} };
     mockVerify.mockReturnValue(event as never);
