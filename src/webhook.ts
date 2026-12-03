@@ -1,6 +1,6 @@
 import { verifyWebhook } from "@waffo/pancake-ts";
 
-import type { VerifyWebhookOptions, WebhookEvent, WebhookEventData } from "@waffo/pancake-ts";
+import type { VerifyWebhookOptions, WebhookCheckoutSessionData, WebhookEvent, WebhookEventData } from "@waffo/pancake-ts";
 
 /** Handler function for a specific webhook event */
 type EventHandler<T = WebhookEventData> = (event: WebhookEvent<T>) => void | Promise<void>;
@@ -41,6 +41,32 @@ export interface WebhookConfig {
   onRefundSucceeded?: EventHandler;
   /** Refund failed */
   onRefundFailed?: EventHandler;
+  /**
+   * Checkout session completed: the one-time order was paid, or the subscription was activated.
+   *
+   * Sent only for sessions on the one-page checkout, at most one checkout event per session;
+   * `event.eventId` is the checkout session ID (`cs_…`) that create-session returned. The same
+   * event can be delivered more than once (retried on a timeout or a non-2xx response, such as a
+   * handler that throws, or resent manually), possibly concurrently — `event.eventId` stays the
+   * same on every redelivery, so deduplicate on it atomically: record it in the same transaction
+   * as the change it triggers. Fires in addition to `onOrderCompleted` /
+   * `onSubscriptionActivated`, not instead of them. A session the buyer
+   * moved back to the legacy checkout sends neither checkout event. `event.data` is
+   * {@link WebhookCheckoutSessionData} (`sessionId`, `status`, `orderId`).
+   */
+  onCheckoutCompleted?: EventHandler<WebhookCheckoutSessionData>;
+  /**
+   * Checkout session expired without completing.
+   *
+   * Sent only for sessions on the one-page checkout, at most one checkout event per session;
+   * `event.eventId` is the checkout session ID (`cs_…`). The same event can be delivered more
+   * than once (retried on a timeout or a non-2xx response, or resent manually), possibly
+   * concurrently — deduplicate on `event.eventId`, which stays the same on every redelivery, in
+   * the same transaction as the change it triggers. `event.data` is
+   * {@link WebhookCheckoutSessionData}; the
+   * session may never have had an order, in which case `event.data.orderId` is `null`.
+   */
+  onCheckoutExpired?: EventHandler<WebhookCheckoutSessionData>;
 }
 
 /* eslint-disable @typescript-eslint/naming-convention -- event type keys use dot notation */
@@ -59,6 +85,8 @@ const EVENT_HANDLER_MAP: Record<string, keyof WebhookConfig> = {
   "subscription.past_due": "onSubscriptionPastDue",
   "refund.succeeded": "onRefundSucceeded",
   "refund.failed": "onRefundFailed",
+  "checkout.completed": "onCheckoutCompleted",
+  "checkout.expired": "onCheckoutExpired",
 };
 /* eslint-enable @typescript-eslint/naming-convention */
 

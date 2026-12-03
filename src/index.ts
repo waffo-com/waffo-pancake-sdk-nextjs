@@ -24,6 +24,7 @@ export type {
   RefundTicketVersionData,
   WebhookEvent,
   WebhookEventData,
+  WebhookCheckoutSessionData,
   CashierLanguage,
   PaymentMethod,
   RequestOptions,

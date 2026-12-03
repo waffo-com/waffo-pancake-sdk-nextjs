@@ -389,7 +389,39 @@ export const POST = Webhook({
 });
 ```
 
-Returns `200` on success, `401` on invalid signature, `500` if a handler throws. Full event list: `onOrderCompleted`, `onSubscriptionActivated`, `onSubscriptionPaymentSucceeded`, `onSubscriptionRenewed`, `onSubscriptionRecovered`, `onSubscriptionPlanChanged`, `onSubscriptionPlanChangeScheduled`, `onSubscriptionPlanChangeFailed`, `onSubscriptionCanceling`, `onSubscriptionUncanceled`, `onSubscriptionCanceled`, `onSubscriptionPastDue`, `onRefundSucceeded`, `onRefundFailed`.
+Returns `200` on success, `401` on invalid signature, `500` if a handler throws. Full event list: `onOrderCompleted`, `onSubscriptionActivated`, `onSubscriptionPaymentSucceeded`, `onSubscriptionRenewed`, `onSubscriptionRecovered`, `onSubscriptionPlanChanged`, `onSubscriptionPlanChangeScheduled`, `onSubscriptionPlanChangeFailed`, `onSubscriptionCanceling`, `onSubscriptionUncanceled`, `onSubscriptionCanceled`, `onSubscriptionPastDue`, `onRefundSucceeded`, `onRefundFailed`, `onCheckoutCompleted`, `onCheckoutExpired`.
+
+### Checkout Session Events
+
+Sessions on the one-page checkout also report how the session itself ended. Each session produces at most one of these events, and `event.eventId` is the checkout session ID (`cs_…`) that create-session returned:
+
+| Handler               | Event                | Fires when                                                                                                                    |
+| --------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `onCheckoutCompleted` | `checkout.completed` | The one-time order was paid or the subscription was activated — in addition to `onOrderCompleted` / `onSubscriptionActivated` |
+| `onCheckoutExpired`   | `checkout.expired`   | The session expired without completing; it may never have had an order (`event.data.orderId` is `null`)                       |
+
+`event.data` is `WebhookCheckoutSessionData` from `@waffo/pancake-ts` 0.29.0 (also re-exported here): `sessionId`, `status` (`"completed"` / `"expired"`) and `orderId`. A session the buyer moved back to the legacy checkout sends neither event, and legacy checkout sessions never send them.
+
+The same event can be delivered more than once, possibly concurrently: a delivery is retried when your endpoint times out or answers with a non-2xx status — including a handler that throws, which makes this route return `500` — and it can be resent manually. `event.eventId` stays the same on every redelivery, so use it as the idempotency key. Checking whether it was handled and recording it afterwards is not enough, since two concurrent deliveries can both pass the check. Either record the event ID in the same transaction as the change it triggers, behind a unique key, or pass it to an operation that is itself idempotent on that key:
+
+```ts
+// Records the event ID and applies the change in one transaction. The unique key on event_id
+// makes a concurrent or repeated delivery wait for the first one, then skip, so the change runs once.
+async function handleOnce(eventId: string, apply: (tx: Transaction) => Promise<void>) {
+  await db.transaction(async (tx) => {
+    const { rowCount } = await tx.query("INSERT INTO processed_webhook_events (event_id) VALUES ($1) ON CONFLICT (event_id) DO NOTHING", [
+      eventId,
+    ]);
+    if (rowCount === 0) return; // already handled
+    await apply(tx);
+  });
+}
+
+export const POST = Webhook({
+  onCheckoutCompleted: (event) => handleOnce(event.eventId, (tx) => markSessionCompleted(tx, event.data.sessionId, event.data.orderId)),
+  onCheckoutExpired: (event) => handleOnce(event.eventId, (tx) => releaseHeldSeat(tx, event.data.sessionId)),
+});
+```
 
 ## Customer Self-Service
 
