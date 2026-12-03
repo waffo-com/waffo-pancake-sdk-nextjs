@@ -402,20 +402,24 @@ Sessions on the one-page checkout also report how the session itself ended. Each
 
 `event.data` is `WebhookCheckoutSessionData` from `@waffo/pancake-ts` 0.29.0 (also re-exported here): `sessionId`, `status` (`"completed"` / `"expired"`) and `orderId`. A session the buyer moved back to the legacy checkout sends neither event, and legacy checkout sessions never send them.
 
-The same event can be delivered more than once: a delivery is retried when your endpoint times out or answers with a non-2xx status — including a handler that throws, which makes this route return `500` — and it can be resent manually. `event.eventId` stays the same on every redelivery, so use it as the idempotency key and skip events you have already handled:
+The same event can be delivered more than once, possibly concurrently: a delivery is retried when your endpoint times out or answers with a non-2xx status — including a handler that throws, which makes this route return `500` — and it can be resent manually. `event.eventId` stays the same on every redelivery, so use it as the idempotency key. Checking whether it was handled and recording it afterwards is not enough, since two concurrent deliveries can both pass the check. Either record the event ID in the same transaction as the change it triggers, behind a unique key, or pass it to an operation that is itself idempotent on that key:
 
 ```ts
+// Records the event ID and applies the change in one transaction. The unique key on event_id
+// makes a concurrent or repeated delivery wait for the first one, then skip, so the change runs once.
+async function handleOnce(eventId: string, apply: (tx: Transaction) => Promise<void>) {
+  await db.transaction(async (tx) => {
+    const { rowCount } = await tx.query("INSERT INTO processed_webhook_events (event_id) VALUES ($1) ON CONFLICT (event_id) DO NOTHING", [
+      eventId,
+    ]);
+    if (rowCount === 0) return; // already handled
+    await apply(tx);
+  });
+}
+
 export const POST = Webhook({
-  onCheckoutCompleted: async (event) => {
-    if (await isProcessed(event.eventId)) return; // redelivery of an event already handled
-    await markSessionCompleted(event.data.sessionId, event.data.orderId);
-    await markProcessed(event.eventId);
-  },
-  onCheckoutExpired: async (event) => {
-    if (await isProcessed(event.eventId)) return;
-    await releaseHeldSeat(event.data.sessionId);
-    await markProcessed(event.eventId);
-  },
+  onCheckoutCompleted: (event) => handleOnce(event.eventId, (tx) => markSessionCompleted(tx, event.data.sessionId, event.data.orderId)),
+  onCheckoutExpired: (event) => handleOnce(event.eventId, (tx) => releaseHeldSeat(tx, event.data.sessionId)),
 });
 ```
 
