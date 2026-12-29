@@ -6,6 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+### Added
+
+- `createBenefitClient(config)` from `@waffo/pancake-nextjs/server` exposes merchant benefit management and product binding to server code.
+- Import benefit types from `@waffo/pancake-nextjs`. The `onOrderCompleted` and `onSubscriptionActivated` handlers can read delivered content from `event.data.benefits`.
+
+### Dependencies
+
+- Requires an `@waffo/pancake-ts` release that includes the `benefits` resource and webhook field.
+
 ## [0.11.0] - 2026-12-03
 
 Webhook handlers for the session events of the one-page checkout: `onCheckoutCompleted` / `onCheckoutExpired`, typed with `WebhookCheckoutSessionData` from `@waffo/pancake-ts` 0.29.0.
