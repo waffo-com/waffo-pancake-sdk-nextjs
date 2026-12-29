@@ -641,6 +641,25 @@ All merchant hooks return `{ data, isLoading, error, refetch }`; a GraphQL error
 
 Import from `@waffo/pancake-nextjs/server`. Config requires `merchantId` and `privateKey`. `createCustomerTokenAction` signs any `buyerIdentity` it receives: call it only with identity from your own session, never as an unauthenticated portal or sign-in entry.
 
+### Product benefits on the server
+
+`createBenefitClient(config)` returns a merchant resource with `create`, `update`, `activate`, `deactivate` and `setProduct` methods. Keep it in server code. Before calling it from a Server Action, authorize the caller for the store and product.
+
+```ts
+import { createBenefitClient } from "@waffo/pancake-nextjs/server";
+
+const benefits = createBenefitClient({
+  merchantId: process.env.WAFFO_MERCHANT_ID!,
+  privateKey: process.env.WAFFO_PRIVATE_KEY!,
+});
+
+async function bindGuide(storeId: string, productId: string, benefitId: string) {
+  return benefits.setProduct({ storeId, productId, benefitId });
+}
+```
+
+To unbind, call `benefits.setProduct({ storeId, productId, benefitId: null })`. When content is delivered, `onOrderCompleted` and `onSubscriptionActivated` receive an optional `event.data.benefits` array containing the buyer-facing title, description and links.
+
 ## Idempotency
 
 **No idempotency key is sent unless you pass one.** Neither this package nor `@waffo/pancake-ts` derives keys, so a write that times out and gets retried executes a second time.
@@ -705,18 +724,3 @@ src/
 ## License
 
 MIT
-
-
-### Purchased content in webhook handlers
-
-`onOrderCompleted` and `onSubscriptionActivated` can receive an optional
-`event.data.benefits` array. Each entry contains the buyer-facing content.
-Keep merchant benefit creation, updates and product binding in authenticated
-server code using the TypeScript SDK's `client.benefits` resource.
-
-```ts
-import { createBenefitClient } from "@waffo/pancake-nextjs/server";
-
-const benefits = createBenefitClient(config);
-await benefits.setProduct({ storeId, productId, benefitId });
-```
