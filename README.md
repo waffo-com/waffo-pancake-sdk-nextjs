@@ -713,3 +713,10 @@ MIT
 `event.data.benefits` array. Each entry contains the buyer-facing content.
 Keep merchant benefit creation, updates and product binding in authenticated
 server code using the TypeScript SDK's `client.benefits` resource.
+
+```ts
+import { createBenefitClient } from "@waffo/pancake-nextjs/server";
+
+const benefits = createBenefitClient(config);
+await benefits.setProduct({ storeId, productId, benefitId });
+```
