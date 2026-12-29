@@ -569,6 +569,6 @@ export const createBuyerSessionAction = createCustomerSessionAction;
  * Creates the server-side client for managing a store's product benefits.
  * Callers must authorize the merchant before exposing any operation as a server action.
  */
-export function createBenefitClient(config: WaffoPancakeConfig) {
+export function createBenefitClient(config: WaffoPancakeConfig): WaffoPancake["benefits"] {
   return new WaffoPancake(config).benefits;
 }
