@@ -705,3 +705,11 @@ src/
 ## License
 
 MIT
+
+
+### Purchased content in webhook handlers
+
+`onOrderCompleted` and `onSubscriptionActivated` can receive an optional
+`event.data.benefits` array. Each entry contains the buyer-facing content.
+Keep merchant benefit creation, updates and product binding in authenticated
+server code using the TypeScript SDK's `client.benefits` resource.

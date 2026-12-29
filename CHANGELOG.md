@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+- Export product benefit types and consume purchased content in webhook handlers.
+
 ## [0.11.0] - 2026-12-03
 
 Webhook handlers for the session events of the one-page checkout: `onCheckoutCompleted` / `onCheckoutExpired`, typed with `WebhookCheckoutSessionData` from `@waffo/pancake-ts` 0.29.0.

@@ -17,6 +17,12 @@ export { Webhook } from "./webhook.js";
 export { WaffoPancakeError, ChangeTiming, TaxCategory, WebhookEventType } from "@waffo/pancake-ts";
 
 export type {
+  Benefit,
+  BenefitContent,
+  BenefitReference,
+  CreateBenefitParams,
+  UpdateBenefitParams,
+  SetProductBenefitParams,
   PriceInfo,
   PriceSnapshot,
   BillingDetail,
