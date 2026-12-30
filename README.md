@@ -354,7 +354,7 @@ After a customer completes payment, Waffo sends webhook events to your server. T
 
 ```ts
 // app/api/webhooks/waffo/route.ts
-import { Webhook } from "@waffo/pancake-nextjs";
+import { Webhook } from "@waffo/pancake-nextjs/server";
 
 export const POST = Webhook({
   verifyOptions: { environment: "prod" },
@@ -543,7 +543,7 @@ export const GET = createCustomerPortalRedirect(
 
 Every response the handler builds (all but a custom `onError` one) carries `Cache-Control: no-store` and `Referrer-Policy: no-referrer`, so the tokenized `Location` is neither cached nor forwarded as a Referer.
 
-- **Why a Route Handler, not a Server Action**: the portal entry is a plain link navigation. An HTTP redirect keeps the tokenized portal URL out of client JavaScript and lets the response set `no-store` / `no-referrer`; a Server Action would have to hand the URL to the browser to navigate. It follows the same factory shape as `Webhook()`, but lives in `/server` because it holds the private key.
+- **Why a Route Handler, not a Server Action**: the portal entry is a plain link navigation. An HTTP redirect keeps the tokenized portal URL out of client JavaScript and lets the response set `no-store` / `no-referrer`; a Server Action would have to hand the URL to the browser to navigate. It follows the same factory shape as `Webhook()`.
 - **`buyerIdentity` must be the value you use for authenticated checkout**, so the portal shows the orders placed under it. Whoever controls `buyerIdentity` gets that customer's portal — the resolver is the security boundary.
 - **Environment follows the API Key** in `config`: a test key opens the test portal, a prod key the prod portal. `config.environment` is not used here.
 - **When the portal session expires**, the customer comes back through this route and gets a new link.
@@ -682,6 +682,7 @@ npm run test            # Vitest (jsdom)
 npm run test:watch      # Vitest in watch mode
 npm run test:coverage   # Vitest with v8 coverage
 npm run build           # tsup → client (ESM+CJS "use client") + server (ESM+CJS)
+npm run test:next       # Build, pack, then run a webhook route in real Next.js 14 / 15 / 16 apps
 ```
 
 ## Project Structure
@@ -689,7 +690,7 @@ npm run build           # tsup → client (ESM+CJS "use client") + server (ESM+C
 ```
 src/
 ├── index.ts               # Client barrel export ("use client")
-├── server.ts              # Server barrel export (action factories)
+├── server.ts              # Server barrel export (action factories, Webhook)
 ├── types.ts               # Shared type definitions
 ├── provider.tsx           # <WaffoPancakeProvider> — token lifecycle
 ├── checkout-button.tsx    # <CheckoutButton> component

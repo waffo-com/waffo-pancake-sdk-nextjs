@@ -102,7 +102,7 @@ const EVENT_HANDLER_MAP: Record<string, keyof WebhookConfig> = {
  * @example
  * ```ts
  * // app/api/webhooks/waffo/route.ts
- * import { Webhook } from "@waffo/pancake-nextjs";
+ * import { Webhook } from "@waffo/pancake-nextjs/server";
  *
  * export const POST = Webhook({
  *   verifyOptions: { environment: "prod" },

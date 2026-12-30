@@ -1,3 +1,5 @@
+import { Webhook as WebhookFactory } from "./webhook.js";
+
 export { WaffoPancakeProvider } from "./provider.js";
 export { CheckoutButton } from "./checkout-button.js";
 export { useCheckout } from "./use-checkout.js";
@@ -11,7 +13,16 @@ export {
   useBuyerRefundTickets,
 } from "./use-customer-data.js";
 export { useMerchantOrders, useMerchantSales, useMerchantSubscriptions } from "./use-merchant-data.js";
-export { Webhook } from "./webhook.js";
+
+/**
+ * Create a Next.js POST route handler for Waffo Pancake webhooks.
+ *
+ * @deprecated Import `Webhook` from `@waffo/pancake-nextjs/server` instead. App Router route
+ * handlers must use `/server`: this entry is a client module (`"use client"`), so calling its
+ * `Webhook` from `route.ts` fails `next build`. It only works outside the App Router (Pages
+ * Router API routes, plain Node).
+ */
+export const Webhook = WebhookFactory;
 
 // Re-export types commonly used in client components
 export { WaffoPancakeError, ChangeTiming, TaxCategory, WebhookEventType } from "@waffo/pancake-ts";

@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Webhook` works in App Router route handlers when imported from `@waffo/pancake-nextjs/server`.** The README told you to import it from `@waffo/pancake-nextjs`, a client entry (`"use client"`), so `next build` failed while collecting page data for the route. `Webhook` and the `WebhookConfig` type are now exported from `/server`: change the import in your `route.ts`. The `Webhook` export of the main entry is deprecated; it stays for code outside the App Router (Pages Router API routes, plain Node) and still fails in App Router route handlers.
+
 ## [0.11.0] - 2026-12-03
 
 Webhook handlers for the session events of the one-page checkout: `onCheckoutCompleted` / `onCheckoutExpired`, typed with `WebhookCheckoutSessionData` from `@waffo/pancake-ts` 0.29.0.

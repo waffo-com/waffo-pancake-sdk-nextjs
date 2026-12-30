@@ -48,6 +48,11 @@ jobs:
           test -f dist/server.d.ts || (echo "Missing server type declarations" && exit 1)
           test -f dist/server.d.cts || (echo "Missing server CJS type declarations" && exit 1)
 
+      - name: Test in real Next.js apps
+        if: matrix.node-version == '24.12.0'
+        timeout-minutes: 10
+        run: npm run test:next
+
   # 对外只暴露这一个固定的 check 名。矩阵 job 的 check 名会带上矩阵值
   # （ci (20.19.0)、ci (1.22.x) 之类），把那种名字登记成 ruleset 的必需检查会和矩阵硬耦合 ——
   # 版本清单一改，那条必需检查就永远不再上报，PR 会永久卡在 pending。
