@@ -40,6 +40,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:next": "npm run build && node scripts/test-next.mjs",
     "prepublishOnly": "npm run lint && npm run test && npm run build",
     "prepare": "husky"
   },

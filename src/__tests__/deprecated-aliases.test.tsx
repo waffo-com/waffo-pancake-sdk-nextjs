@@ -2,7 +2,9 @@ import { renderHook, waitFor } from "@testing-library/react";
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 
+import { Webhook as MainEntryWebhook } from "../index.js";
 import { WaffoPancakeProvider, usePancakeContext } from "../provider.js";
+import { Webhook } from "../server.js";
 import { useBuyer, useCustomer } from "../use-customer.js";
 
 import type { BuyerConfig } from "../provider.js";
@@ -27,6 +29,10 @@ function createLegacyBuyerConfig(): BuyerConfig {
 describe("deprecated aliases", () => {
   it("should alias useBuyer to useCustomer", () => {
     expect(useBuyer).toBe(useCustomer);
+  });
+
+  it("should keep the main entry Webhook as an alias of the /server one", () => {
+    expect(MainEntryWebhook).toBe(Webhook);
   });
 
   it("should support the deprecated `buyer` provider prop and useBuyer hook", async () => {

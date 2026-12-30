@@ -1,8 +1,9 @@
 /**
  * Server-side entry point for @waffo/pancake-nextjs.
  *
- * All functions in this module use the private key for RSA signing
- * and must only run on the server (Next.js Server Actions / Route Handlers).
+ * The action and portal factories use the private key for RSA signing; `Webhook` only verifies
+ * with a public key. Everything here must only run on the server (Next.js Server Actions /
+ * Route Handlers).
  *
  * @example
  * ```ts
@@ -46,6 +47,9 @@ import type {
   GraphQLParams,
   GraphQLResponse,
 } from "@waffo/pancake-ts";
+
+export { Webhook } from "./webhook.js";
+export type { WebhookConfig } from "./webhook.js";
 
 // ============================================================
 // Checkout Action
